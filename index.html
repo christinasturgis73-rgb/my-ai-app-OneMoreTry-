@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Creative Stats Lab | Distribution Analyzer</title>
+  <!-- Plotly CDN -->
+  <script src="https://cdn.plot.ly/plotly-3.0.1.min.js" charset="utf-8"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(145deg, #faf3e8 0%, #fff4eb 100%);
+      color: #2d2a24;
+      padding: 2rem 1.5rem;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #d36b46, #b8442c, #f0985e);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: #7a5a4a;
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+
+    .card {
+      background: rgba(255, 255, 245, 0.95);
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 2rem;
+      border: 1px solid #ffe6d5;
+    }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      align-items: flex-start;
+    }
+
+    .data-area {
+      flex: 2;
+      min-width: 260px;
+    }
+
+    .theme-panel {
+      flex: 1;
+      min-width: 210px;
+      background: #fffaf5;
+      border-radius: 1.5rem;
+      padding: 1rem;
+      border: 1px solid #ffe0cc;
+    }
+
+    label {
+      font-weight: 700;
+      color: #b6532c;
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 1rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      border: 2px solid #ffddcc;
+      border-radius: 1.25rem;
+      background: #fffef7;
+      resize: vertical;
+      transition: 0.2s;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #d95b2a;
+      box-shadow: 0 0 0 3px rgba(217, 91, 42, 0.2);
+    }
+
+    button {
+      background: #d95b2a;
+      border: none;
+      padding: 0.7rem 1.2rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: inherit;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    button:hover {
+      background: #b8441c;
+      transform: translateY(-2px);
+    }
+
+    .btn-soft {
+      background: #f3e1d4;
+      color: #b64926;
+      border: 1px solid #ffcfb5;
+    }
+
+    .btn-soft:hover {
+      background: #ffddd0;
+      transform: translateY(-1px);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .stat-tile {
+      background: #fef7f0;
+      border-radius: 1.5rem;
+      padding: 1rem 0.7rem;
+      text-align: center;
+      border: 1px solid #ffe0cf;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      color: #bb734f;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #3b2a21;
+      line-height: 1.2;
+      margin-top: 0.3rem;
+    }
+
+    .plot-pair {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      margin-top: 1rem;
+    }
+
+    .plot-box {
+      flex: 1;
+      min-width: 280px;
+      background: #ffffffdd;
+      border-radius: 1.5rem;
+      padding: 0.5rem;
+    }
+
+    .badge {
+      background: #ffe0cf;
+      padding: 0.2rem 0.8rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #b64926;
+    }
+
+    .error-msg {
+      background: #ffefea;
+      padding: 0.6rem 1rem;
+      border-radius: 1.5rem;
+      color: #c0421a;
+      font-size: 0.8rem;
+      margin-top: 1rem;
+      display: inline-block;
+    }
+
+    hr {
+      margin: 1rem 0;
+      border: 1px dashed #fadbc8;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #b98f76;
+      margin-top: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>✨ Creative Stats Lab</h1>
+    <p>type any numeric dataset → see distribution, outliers, & creative insights</p>
+  </div>
+
+  <div class="card">
+    <div class="flex-row">
+      <div class="data-area">
+        <label>🎭 Your Creative Data <span class="badge">numbers only (commas, spaces, or line breaks)</span></label>
+        <textarea id="creativeData" rows="4" placeholder="Example: 88, 92, 76, 95, 45, 99, 82, 71, 67, 89, 93, 58, 77, 84, 91, 68, 73, 96, 62, 85"></textarea>
+        <div id="dataError" class="error-msg" style="display: none;"></div>
+        <div style="margin-top: 0.8rem; display: flex; gap: 0.8rem; flex-wrap: wrap;">
+          <button id="analyzeBtn">📊 Analyze & Visualize</button>
+          <button id="clearBtn" class="btn-soft">🗑️ Clear</button>
+        </div>
+      </div>
+      <div class="theme-panel">
+        <label>🎨 Creative presets</label>
+        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+          <button id="creativeSprintBtn" class="btn-soft">💡 Creative Sprint Scores (0–100)</button>
+          <button id="streamingBtn" class="btn-soft">🎧 Daily Streams (k)</button>
+          <button id="engagementBtn" class="btn-soft">📸 Engagement per post</button>
+          <button id="coffeeBtn" class="btn-soft">☕ Weekly Coffee Intake</button>
+        </div>
+        <p style="font-size: 0.7rem; margin-top: 1rem; color:#b26b49;">⬆️ click to load playful datasets</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- stats card -->
+  <div class="card">
+    <h3 style="margin-bottom: 0.8rem; font-weight: 700;">📐 Summary Statistics</h3>
+    <div class="stat-grid" id="statsGrid">
+      <div class="stat-tile"><div class="stat-label">Count (n)</div><div class="stat-value" id="statCount">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Mean</div><div class="stat-value" id="statMean">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Median</div><div class="stat-value" id="statMedian">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Std Deviation</div><div class="stat-value" id="statStd">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Min / Max</div><div class="stat-value" id="statMinMax">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Q1 (25th)</div><div class="stat-value" id="statQ1">—</div></div>
+      <div class="stat-tile"><div class="stat-label">Q3 (75th)</div><div class="stat-value" id="statQ3">—</div></div>
+      <div class="stat-tile"><div class="stat-label">IQR</div><div class="stat-value" id="statIQR">—</div></div>
+    </div>
+  </div>
+
+  <!-- graphs card -->
+  <div class="card">
+    <h3 style="margin-bottom: 0.6rem; font-weight: 700;">📈 Distribution Gallery</h3>
+    <div class="plot-pair">
+      <div class="plot-box" id="histogramContainer"></div>
+      <div class="plot-box" id="boxplotContainer"></div>
+    </div>
+    <hr>
+    <div style="font-size: 0.8rem; color:#906e56;"><span class="badge">🔍 insight</span> Histogram shows shape; boxplot reveals median, spread & outliers.</div>
+  </div>
+  <footer>🧠 any numeric data works: ratings, scores, counts, durations. statistics auto-update.</footer>
+</div>
+
+<script>
+  // DOM elements
+  const textarea = document.getElementById('creativeData');
+  const errorDiv = document.getElementById('dataError');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  // preset buttons
+  const sprintBtn = document.getElementById('creativeSprintBtn');
+  const streamBtn = document.getElementById('streamingBtn');
+  const engageBtn = document.getElementById('engagementBtn');
+  const coffeeBtn = document.getElementById('coffeeBtn');
+
+  // stats elements
+  const statCount = document.getElementById('statCount');
+  const statMean = document.getElementById('statMean');
+  const statMedian = document.getElementById('statMedian');
+  const statStd = document.getElementById('statStd');
+  const statMinMax = document.getElementById('statMinMax');
+  const statQ1 = document.getElementById('statQ1');
+  const statQ3 = document.getElementById('statQ3');
+  const statIQR = document.getElementById('statIQR');
+
+  // ------ helper: parse numbers ------
+  function parseNumbers(raw) {
+    let tokens = raw.split(/[ ,\n\t\r]+/);
+    let numbers = [];
+    for (let t of tokens) {
+      t = t.trim();
+      if (t === "") continue;
+      let num = parseFloat(t);
+      if (!isNaN(num) && isFinite(num)) numbers.push(num);
+    }
+    return numbers;
+  }
+
+  // ------ robust statistics ------
+  function computeStats(arr) {
+    if (arr.length === 0) return null;
+    const sorted = [...arr].sort((a,b) => a - b);
+    const n = sorted.length;
+    const sum = sorted.reduce((a,b) => a + b, 0);
+    const mean = sum / n;
+    let median;
+    if (n % 2 === 0) median = (sorted[n/2 - 1] + sorted[n/2]) / 2;
+    else median = sorted[Math.floor(n/2)];
+    let stdDev;
+    if (n === 1) stdDev = 0;
+    else {
+      let variance = sorted.reduce((acc,v) => acc + (v - mean)**2, 0) / (n - 1);
+      stdDev = Math.sqrt(variance);
+    }
+    const minVal = sorted[0];
+    const maxVal = sorted[n-1];
+    const lowerHalf = sorted.slice(0, Math.floor(n/2));
+    const upperHalf = sorted.slice(Math.ceil(n/2));
+    const getMed = (half) => {
+      const len = half.length;
+      if (len === 0) return null;
+      if (len % 2 === 0) return (half[len/2 -1] + half[len/2]) / 2;
+      else return half[Math.floor(len/2)];
+    };
+    let q1 = getMed(lowerHalf);
+    let q3 = getMed(upperHalf);
+    let iqr = (q1 !== null && q3 !== null) ? q3 - q1 : null;
+    return { n, mean, median, stdDev, minVal, maxVal, q1, q3, iqr, sorted };
+  }
+
+  function formatVal(v, digits=2) {
+    if (v === null || v === undefined) return '—';
+    return v.toLocaleString(undefined, {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  }
+
+  function updateStatsUI(stats) {
+    if (!stats) {
+      statCount.innerText = '0';
+      statMean.innerText = '—'; statMedian.innerText = '—'; statStd.innerText = '—';
+      statMinMax.innerText = '—'; statQ1.innerText = '—'; statQ3.innerText = '—'; statIQR.innerText = '—';
+      return;
+    }
+    statCount.innerText = stats.n;
+    statMean.innerText = formatVal(stats.mean);
+    statMedian.innerText = formatVal(stats.median);
+    statStd.innerText = formatVal(stats.stdDev);
+    statMinMax.innerText = `${formatVal(stats.minVal,1)} / ${formatVal(stats.maxVal,1)}`;
+    statQ1.innerText = stats.q1 !== null ? formatVal(stats.q1) : '—';
+    statQ3.innerText = stats.q3 !== null ? formatVal(stats.q3) : '—';
+    statIQR.innerText = stats.iqr !== null ? formatVal(stats.iqr) : '—';
+  }
+
+  // plotly render
+  function renderPlots(dataArray) {
+    if (!dataArray || dataArray.length === 0) {
+      const emptyLayout = { title: "no data", annotations: [{text: "enter numbers above", showarrow: false, xref: "paper", yref: "paper", x:0.5, y:0.5}], xaxis: {visible:false}, yaxis:{visible:false} };
+      Plotly.newPlot('histogramContainer', [{x:[], type:'histogram'}], emptyLayout, {displayModeBar: false});
+      Plotly.newPlot('boxplotContainer', [{y:[], type:'box'}], emptyLayout, {displayModeBar: false});
+      return;
+    }
+    const histTrace = {
+      x: dataArray, type: 'histogram', marker: { color: '#e2824b', line: {color: 'white', width:1.2} },
+      opacity: 0.85, nbinsx: Math.min(18, Math.max(6, Math.floor(Math.sqrt(dataArray.length)))),
+      name: 'frequency'
+    };
+    const histLayout = {
+      title: {text: '🎨 Creative Score Distribution', font: {size: 15, weight:'bold'}},
+      xaxis: {title: 'value range'}, yaxis: {title: 'count'}, plot_bgcolor: '#fffaf5', paper_bgcolor: '#fffef8'
+    };
+    const boxTrace = {
+      y: dataArray, type: 'box', name: 'dataset', boxmean: 'sd', marker: {color: '#d95b2a', outliercolor: '#c73b12'},
+      line: {width: 2, color: '#b8441c'}, fillcolor: '#fbe3d7'
+    };
+    const boxLayout = {
+      title: {text: '📦 Spread & Outliers', font: {size: 15, weight:'bold'}},
+      yaxis: {title: 'values'}, plot_bgcolor: '#fffaf5', paper_bgcolor: '#fffef8'
+    };
+    Plotly.newPlot('histogramContainer', [histTrace], histLayout, {responsive: true});
+    Plotly.newPlot('boxplotContainer', [boxTrace], boxLayout, {responsive: true});
+  }
+
+  // core analysis
+  function runAnalysis() {
+    const raw = textarea.value;
+    const numbers = parseNumbers(raw);
+    if (numbers.length === 0) {
+      errorDiv.style.display = 'block';
+      errorDiv.innerText = '⚠️ No numbers found. Enter creative scores, streams, or any numeric data.';
+      updateStatsUI(null);
+      renderPlots([]);
+      return;
+    }
+    errorDiv.style.display = 'none';
+    if (numbers.length === 1) {
+      errorDiv.style.display = 'block';
+      errorDiv.innerText = '🔍 Only one value – std dev = 0, IQR not available. Add more for richer stats.';
+      setTimeout(() => { if(errorDiv.innerText.includes('Only one')) errorDiv.style.display = 'none'; }, 2700);
+    } else if (numbers.length === 2) {
+      errorDiv.style.display = 'block';
+      errorDiv.innerText = '📌 Two points – quartiles limited, but median & spread shown.';
+      setTimeout(() => { if(errorDiv.innerText.includes('Two points')) errorDiv.style.display = 'none'; }, 2400);
+    } else {
+      if (errorDiv.style.display === 'block') errorDiv.style.display = 'none';
+    }
+    const stats = computeStats(numbers);
+    updateStatsUI(stats);
+    renderPlots(numbers);
+  }
+
+  // preset handlers
+  function setDataset(arr, description) {
+    textarea.value = arr.join(', ');
+    runAnalysis();
+    if (description) console.log(description);
+  }
+
+  // creative sprint scores 0-100 (burst of ideas)
+  const creativeScores = [94, 88, 76, 99, 62, 85, 91, 77, 83, 68, 72, 95, 89, 54, 98, 71, 84, 92, 79, 66, 87, 93, 78, 82, 96, 73, 69, 90, 86, 100];
+  // daily streams (thousands) creative indie vibe
+  const streams = [12.4, 8.7, 15.2, 22.1, 7.5, 18.3, 9.9, 14.2, 11.3, 20.5, 6.8, 17.4, 13.7, 19.2, 5.9, 21.8, 16.3, 10.4, 24.0, 9.1, 14.8, 18.9, 23.2, 7.2, 12.9, 15.8];
+  // engagement per post (likes)
+  const engagement = [245, 189, 432, 312, 178, 501, 267, 398, 344, 210, 476, 299, 415, 188, 522, 347, 290, 468, 333, 209, 387, 451, 278, 314, 502, 374];
+  // coffee cups per week
+  const coffeeIntake = [12, 8, 15, 10, 5, 18, 9, 14, 7, 11, 13, 6, 16, 4, 19, 8, 12, 9, 14, 7, 10, 11, 13, 6, 17, 5, 20, 12, 9, 14];
+
+  sprintBtn.addEventListener('click', () => setDataset(creativeScores, "Creative sprint scores loaded"));
+  streamBtn.addEventListener('click', () => setDataset(streams, "Daily streams (k) loaded"));
+  engageBtn.addEventListener('click', () => setDataset(engagement, "Engagement per post loaded"));
+  coffeeBtn.addEventListener('click', () => setDataset(coffeeIntake, "Weekly coffee intake loaded"));
+  analyzeBtn.addEventListener('click', runAnalysis);
+  clearBtn.addEventListener('click', () => {
+    textarea.value = '';
+    errorDiv.style.display = 'none';
+    updateStatsUI(null);
+    renderPlots([]);
+  });
+
+  // initial load with creative sprint sample
+  window.addEventListener('DOMContentLoaded', () => {
+    setDataset(creativeScores.slice(0, 28), "default creative showcase");
+  });
+</script>
+</body>
+</html>
